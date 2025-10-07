@@ -1,0 +1,49 @@
+name: 'calendula'
+
+services:
+  calendula:
+    container_name: calendula
+    image: calendula
+    build:
+      context: ../
+      dockerfile: ./docker/Dockerfile
+    volumes:
+      - ../:/var/www/calendula
+    ports:
+    - "8080:8080"
+    stdin_open: true
+    tty: true
+    depends_on:
+      - data-base
+    environment:
+      - DATABASE_HOST=localhost
+      - DATABASE_PORT=5432
+      - DATABASE_USER=postgres
+      - DATABASE_PASSWORD=postgres
+      - DATABASE_NAME=ma_db
+    networks:
+      - app-network
+  
+
+  data-base:
+    container_name: data-base
+    image: postgres:17.5
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=ma_db
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: always
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  pgdata:
+
